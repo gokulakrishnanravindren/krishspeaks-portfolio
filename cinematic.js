@@ -145,7 +145,7 @@
     var reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var SLIDES = [
       { ta: "இன்றைய சலுகை", en: OFFERS[day] || OFFERS.Mon, href: "/books.html" },
-      { ta: "முதல் வாங்குதல்", en: "First purchase? 30% off with FIRST30", href: "/books.html" },
+      { ta: "முதல் கொள்வனவு", en: "First purchase? 30% off with FIRST30", href: "/books.html" },
       { ta: "இரு புனித உலகங்கள்", en: "Two Sacred Worlds bundle ₹599 — save ₹99", href: "/books.html#bundles" },
       { ta: "தமிழ் தொகுப்பு", en: "Tamil Collection ₹749 — save ₹248", href: "/books.html#bundles" },
       { ta: "கோயில் & பிரபஞ்சம்", en: "Temple & Cosmos ₹899 — save ₹298", href: "/books.html#bundles" },
