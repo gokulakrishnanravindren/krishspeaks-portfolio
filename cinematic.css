@@ -523,16 +523,17 @@ body.ks-banner-on .nav{top:var(--ks-banner-h)}
 .ks-dots{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:5px;z-index:1}
 .ks-dots i{width:5px;height:5px;border-radius:50%;background:rgba(246,227,184,.35)}
 .ks-dots i.on{background:#ffd977;box-shadow:0 0 8px rgba(255,180,60,.9)}
-.ks-sound,.ks-close{position:absolute;z-index:2;cursor:pointer;border:1px solid rgba(232,201,135,.65);background:rgba(20,5,4,.72);color:#f6e3b8;border-radius:999px;font:inherit;font-weight:750}
+.ks-sound,.ks-close,.ks-download{position:absolute;z-index:2;cursor:pointer;border:1px solid rgba(232,201,135,.65);background:rgba(20,5,4,.72);color:#f6e3b8;border-radius:999px;font:inherit;font-weight:750}
+.ks-download{right:8.2rem;padding:.28rem .65rem;font-size:.76rem;letter-spacing:.04em;text-decoration:none}
 .ks-sound{right:2.65rem;padding:.28rem .65rem;font-size:.76rem;letter-spacing:.04em}
-.ks-sound:hover,.ks-close:hover{background:#6b140c;color:#fff3d6}
+.ks-sound:hover,.ks-close:hover,.ks-download:hover{background:#6b140c;color:#fff3d6}
 .ks-close{right:.7rem;width:38px;height:38px;padding:0;font-size:1.05rem;line-height:1}
 @media(max-width:760px){
   .ks-banner{min-height:92px;gap:.7rem;padding:.7rem 3rem .9rem .8rem;justify-content:flex-start}
   .ks-motif svg{height:48px}.ks-motif-r{display:none}
   .ks-slide{max-width:calc(100vw - 130px);justify-content:flex-start;text-align:left;gap:.05rem .5rem}
   .ks-ta{font-size:1.35rem}.ks-en{font-size:1rem;letter-spacing:.025em;line-height:1.25}
-  .ks-sound{right:2.45rem;padding:.24rem .5rem;font-size:.7rem}
+  .ks-sound{right:3.1rem;padding:.24rem .5rem;font-size:.7rem}.ks-download{right:7.6rem;padding:.24rem .5rem;font-size:.7rem}
   .ks-dots{display:none}
 }
 @media(prefers-reduced-motion:reduce){
