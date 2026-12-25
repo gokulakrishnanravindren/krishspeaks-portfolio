@@ -106,7 +106,7 @@ body::after{
 .hero-books img{aspect-ratio:2/3;object-fit:cover;width:100%}
 .hero-books .b1{left:0;bottom:6%;transform:rotate(-5deg);z-index:2}
 .hero-books .b2{right:0;top:0;transform:rotate(4deg)}
-.hero-books figcaption{position:absolute;inset:auto 0 0 0;padding:2rem 1rem .8rem;font-size:.72rem;letter-spacing:.2em;
+.hero-books figcaption{position:absolute;inset:auto 0 0 0;padding:2rem 1rem .8rem;font-size:.85rem;letter-spacing:.02em;
   text-transform:uppercase;background:linear-gradient(180deg,transparent,rgba(5,4,3,.88));color:var(--gold-3)}
 .scroll-cue{position:absolute;left:50%;bottom:1.4rem;transform:translateX(-50%);font-size:.65rem;letter-spacing:.4em;
   text-transform:uppercase;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:.6rem}
@@ -533,7 +533,7 @@ body.ks-banner-on .nav{top:var(--ks-banner-h)}
   .ks-motif svg{height:48px}.ks-motif-r{display:none}
   .ks-slide{max-width:calc(100vw - 130px);justify-content:flex-start;text-align:left;gap:.05rem .5rem}
   .ks-ta{font-size:1.35rem}.ks-en{font-size:1rem;letter-spacing:.025em;line-height:1.25}
-  .ks-sound{right:3.1rem;padding:.24rem .5rem;font-size:.7rem}.ks-download{right:7.6rem;padding:.24rem .5rem;font-size:.7rem}
+  .ks-sound{right:3.1rem;bottom:.45rem;padding:.24rem .5rem;font-size:.7rem}.ks-download{right:7.6rem;bottom:.45rem;padding:.24rem .5rem;font-size:.7rem}.ks-banner{padding-bottom:2.6rem}.ks-slide{max-width:calc(100vw - 90px)}
   .ks-dots{display:none}
 }
 @media(prefers-reduced-motion:reduce){
