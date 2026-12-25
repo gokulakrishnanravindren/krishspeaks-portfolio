@@ -166,7 +166,6 @@
       '<a class="ks-slide" href="/books.html"><span class="ks-ta"></span><span class="ks-en"></span></a>' +
       '<span class="ks-motif ks-motif-r">' + drum + trident + '</span>' +
       '<span class="ks-dots" aria-hidden="true"></span>' +
-      '<button type="button" class="ks-sound" aria-pressed="true" aria-label="Mute parai music">🔊 Mute</button>' +
       '<button type="button" class="ks-close" aria-label="Dismiss offers banner">×</button>';
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.classList.add("ks-banner-on");
@@ -207,139 +206,7 @@
     window.addEventListener("resize", setBannerHeight);
     if (window.ResizeObserver) new ResizeObserver(setBannerHeight).observe(bar);
 
-    // Ambient parai beat: original WebAudio synthesis, no audio files.
-    // Plays on entry: autoplay is attempted on load; where the browser
-    // blocks it, the visitor's first interaction anywhere starts it.
-    // Muting is remembered (localStorage) and disables autoplay for good
-    // until the visitor unmutes.
-    var audio = null;
-    var soundBtn = bar.querySelector(".ks-sound");
-    var musicMuted = false;
-    try { musicMuted = localStorage.getItem("ks-music-muted") === "1"; } catch (e) {}
-    function setSoundBtn() {
-      soundBtn.textContent = musicMuted ? "🔇 Play" : "🔊 Mute";
-      soundBtn.setAttribute("aria-pressed", musicMuted ? "false" : "true");
-      soundBtn.setAttribute("aria-label", musicMuted ? "Play parai music" : "Mute parai music");
-      bar.classList.toggle("ks-playing", !!audio && !musicMuted);
-    }
-    function stopAudio() {
-      if (!audio) { setSoundBtn(); return; }
-      var a = audio; audio = null;
-      clearInterval(a.scheduler);
-      try {
-        var t = a.ctx.currentTime;
-        a.master.gain.cancelScheduledValues(t);
-        a.master.gain.setValueAtTime(a.master.gain.value, t);
-        a.master.gain.linearRampToValueAtTime(0, t + 0.3);
-        setTimeout(function () { try { a.ctx.close(); } catch (e) {} }, 350);
-      } catch (e) { try { a.ctx.close(); } catch (e2) {} }
-      setSoundBtn();
-    }
-    function startAudio() {
-      if (musicMuted) { setSoundBtn(); return; }
-      if (audio) {
-        if (audio.ctx.state === "suspended") audio.ctx.resume();
-        setSoundBtn();
-        return;
-      }
-      var Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) { soundBtn.textContent = "No audio"; return; }
-      var ctx = new Ctx();
-      // Gentle fade-in from silence over ~2s so entry is never a shock.
-      var master = ctx.createGain();
-      master.gain.setValueAtTime(0, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0.16, ctx.currentTime + 2);
-      master.connect(ctx.destination);
-      // Drone (tanpura-like Sa-Pa)
-      [110, 165, 220].forEach(function (f, i) {
-        var o = ctx.createOscillator(), g = ctx.createGain(), flt = ctx.createBiquadFilter();
-        o.type = "sawtooth"; o.frequency.value = f;
-        flt.type = "lowpass"; flt.frequency.value = 520;
-        g.gain.value = i === 0 ? 0.05 : 0.022;
-        o.connect(flt); flt.connect(g); g.connect(master); o.start();
-      });
-      var noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.12, ctx.sampleRate);
-      var data = noiseBuf.getChannelData(0);
-      for (var n = 0; n < data.length; n++) data[n] = (Math.random() * 2 - 1) * (1 - n / data.length);
-      function drumHit(t, accent) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "sine";
-        o.frequency.setValueAtTime(accent ? 196 : 164, t);
-        o.frequency.exponentialRampToValueAtTime(72, t + 0.16);
-        g.gain.setValueAtTime(accent ? 0.9 : 0.5, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
-        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.24);
-        var src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
-        src.buffer = noiseBuf; bp.type = "bandpass"; bp.frequency.value = accent ? 2400 : 1800; bp.Q.value = 0.8;
-        ng.gain.setValueAtTime(accent ? 0.28 : 0.14, t);
-        ng.gain.exponentialRampToValueAtTime(0.001, t + 0.07);
-        src.connect(bp); bp.connect(ng); ng.connect(master); src.start(t);
-      }
-      function pluck(t, f) {
-        var o = ctx.createOscillator(), g = ctx.createGain();
-        o.type = "triangle"; o.frequency.value = f;
-        g.gain.setValueAtTime(0.16, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.9);
-        o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.95);
-      }
-      // 16-step parai groove at 132 BPM; 1 = accent, 2 = soft, 0 = rest
-      var pattern = [1,0,2,0, 1,0,2,2, 1,0,2,0, 1,2,1,0];
-      var notes = [220, 261.63, 293.66, 329.63, 392];
-      var step = 0, nextT = ctx.currentTime + 0.06, stepDur = 60 / 132 / 2;
-      var scheduler = setInterval(function () {
-        while (nextT < ctx.currentTime + 0.18) {
-          var v = pattern[step % 16];
-          if (v) drumHit(nextT, v === 1);
-          if (step % 16 === 0) pluck(nextT, notes[(step / 16) % notes.length]);
-          if (step % 16 === 10) pluck(nextT, notes[((step / 16) + 2) % notes.length]);
-          step++; nextT += stepDur;
-        }
-      }, 60);
-      audio = { ctx: ctx, master: master, scheduler: scheduler };
-      if (ctx.state === "suspended") ctx.resume();
-      setSoundBtn();
-    }
-    soundBtn.addEventListener("click", function () {
-      musicMuted = !musicMuted;
-      try {
-        if (musicMuted) localStorage.setItem("ks-music-muted", "1");
-        else localStorage.removeItem("ks-music-muted");
-      } catch (e) {}
-      if (musicMuted) stopAudio(); else startAudio();
-      setSoundBtn();
-    });
-    // Autoplay on entry, with first-interaction fallback: browsers block
-    // audio before a user gesture, so if the context is still suspended,
-    // the first click/tap/key/scroll-touch anywhere starts the beat once.
-    setSoundBtn();
-    if (!musicMuted) {
-      startAudio();
-      var armEvents = ["pointerdown", "touchstart", "keydown", "wheel"];
-      var onFirstInteraction = function (ev) {
-        if (ev.target && ev.target.closest &&
-            ev.target.closest(".ks-sound, .ks-close")) return;
-        if (musicMuted) { disarm(); return; }
-        startAudio();
-        if (audio && audio.ctx.state === "running") disarm();
-      };
-      var disarm = function () {
-        armEvents.forEach(function (ev) {
-          document.removeEventListener(ev, onFirstInteraction, true);
-        });
-      };
-      if (!audio || audio.ctx.state !== "running") {
-        armEvents.forEach(function (ev) {
-          document.addEventListener(ev, onFirstInteraction, { capture: true, passive: true });
-        });
-      }
-    }
-    document.addEventListener("visibilitychange", function () {
-      if (!audio) return;
-      if (document.hidden) audio.ctx.suspend();
-      else if (!musicMuted) audio.ctx.resume();
-    });
     bar.querySelector(".ks-close").addEventListener("click", function () {
-      stopAudio();
       if (timer) clearInterval(timer);
       try { sessionStorage.setItem("ks-banner-dismissed", "1"); } catch (e) {}
       bar.remove();

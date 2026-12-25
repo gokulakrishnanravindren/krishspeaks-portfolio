@@ -500,38 +500,38 @@ body.premium-legal a{color:var(--gold-2)}
 @media(max-width:760px){.first30-inner{grid-template-columns:1fr}.promo-bar{font-size:.8rem}}
 
 /* Animated top banner: Tamil war + temple spirit (offers rotation) */
-:root{--ks-banner-h:54px}
+:root{--ks-banner-h:104px}
 html{scroll-padding-top:calc(var(--ks-banner-h) + 84px)}
 body.ks-banner-on{padding-top:var(--ks-banner-h)}
 body.ks-banner-on .nav{top:var(--ks-banner-h)}
-.ks-banner{position:fixed;inset:0 0 auto 0;z-index:130;min-height:54px;display:flex;align-items:center;justify-content:center;gap:.7rem;padding:.35rem 3.2rem .55rem;overflow:hidden;text-align:center;color:#f6e3b8;background:linear-gradient(90deg,#160404,#4a0d08 28%,#20060a 52%,#4a0d08 76%,#160404);border-bottom:2px solid #c9a15a;box-shadow:0 8px 30px rgba(0,0,0,.65),inset 0 -1px 0 rgba(246,227,184,.35)}
+.ks-banner{position:fixed;inset:0 0 auto 0;z-index:130;min-height:104px;display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:.9rem 4rem 1.1rem;overflow:hidden;text-align:center;color:#f6e3b8;background:linear-gradient(90deg,#160404,#4a0d08 28%,#20060a 52%,#4a0d08 76%,#160404);border-bottom:2px solid #c9a15a;box-shadow:0 8px 30px rgba(0,0,0,.65),inset 0 -1px 0 rgba(246,227,184,.35)}
 .ks-banner::before,.ks-banner::after{content:"";position:absolute;left:0;right:0;height:3px;background:repeating-linear-gradient(90deg,#c9a15a 0 14px,transparent 14px 22px);opacity:.75}
 .ks-banner::before{top:0}.ks-banner::after{bottom:0;animation:ks-march 1.2s linear infinite}
 @keyframes ks-march{to{background-position:22px 0}}
 .ks-rays{position:absolute;left:50%;top:50%;width:720px;height:720px;transform:translate(-50%,-50%);pointer-events:none;opacity:.16;background:repeating-conic-gradient(from 0deg,rgba(232,201,135,.9) 0 3deg,transparent 3deg 14deg);-webkit-mask-image:radial-gradient(circle,transparent 0 18%,#000 42%,transparent 68%);mask-image:radial-gradient(circle,transparent 0 18%,#000 42%,transparent 68%);animation:ks-rays 46s linear infinite}
 @keyframes ks-rays{to{transform:translate(-50%,-50%) rotate(360deg)}}
 .ks-motif{position:relative;z-index:1;display:flex;align-items:center;gap:.35rem;color:#e8c987;filter:drop-shadow(0 0 7px rgba(232,160,60,.75));animation:ks-flame 2.6s ease-in-out infinite}
-.ks-motif svg{height:34px;width:auto}
-.ks-motif-r svg:last-child{height:30px}
+.ks-motif svg{height:64px;width:auto}
+.ks-motif-r svg:last-child{height:56px}
 @keyframes ks-flame{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1.5px) scale(1.035)}}
 .ks-banner.ks-playing .ks-motif-r{animation:ks-drum .454s ease-in-out infinite}
 @keyframes ks-drum{0%,100%{transform:scale(1)}30%{transform:scale(1.14) rotate(-2deg)}}
 .ks-slide{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:.15rem .8rem;text-decoration:none;max-width:min(880px,72vw);transition:opacity .32s ease,transform .32s ease}
 .ks-banner.ks-out .ks-slide{opacity:0;transform:translateY(10px)}
-.ks-ta{font-family:var(--tamil);font-weight:800;font-size:1.02rem;letter-spacing:.02em;color:#ffd977;text-shadow:0 0 14px rgba(255,150,40,.55)}
-.ks-en{font-weight:800;font-size:.94rem;letter-spacing:.045em;text-transform:uppercase;color:#fff3d6;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+.ks-ta{font-family:var(--tamil);font-weight:800;font-size:1.9rem;line-height:1.15;letter-spacing:.02em;color:#ffd977;text-shadow:0 0 14px rgba(255,150,40,.55)}
+.ks-en{font-weight:800;font-size:1.35rem;line-height:1.25;letter-spacing:.045em;text-transform:uppercase;color:#fff3d6;text-shadow:0 2px 10px rgba(0,0,0,.8)}
 .ks-dots{position:absolute;left:50%;bottom:5px;transform:translateX(-50%);display:flex;gap:5px;z-index:1}
 .ks-dots i{width:5px;height:5px;border-radius:50%;background:rgba(246,227,184,.35)}
 .ks-dots i.on{background:#ffd977;box-shadow:0 0 8px rgba(255,180,60,.9)}
 .ks-sound,.ks-close{position:absolute;z-index:2;cursor:pointer;border:1px solid rgba(232,201,135,.65);background:rgba(20,5,4,.72);color:#f6e3b8;border-radius:999px;font:inherit;font-weight:750}
 .ks-sound{right:2.65rem;padding:.28rem .65rem;font-size:.76rem;letter-spacing:.04em}
 .ks-sound:hover,.ks-close:hover{background:#6b140c;color:#fff3d6}
-.ks-close{right:.55rem;width:30px;height:30px;padding:0;font-size:1.05rem;line-height:1}
+.ks-close{right:.7rem;width:38px;height:38px;padding:0;font-size:1.05rem;line-height:1}
 @media(max-width:760px){
-  .ks-banner{min-height:50px;gap:.4rem;padding:.3rem 2.5rem .5rem .45rem;justify-content:flex-start}
-  .ks-motif svg{height:26px}.ks-motif-r{display:none}
-  .ks-slide{max-width:calc(100vw - 150px);justify-content:flex-start;text-align:left;gap:.05rem .5rem}
-  .ks-ta{font-size:.86rem}.ks-en{font-size:.72rem;letter-spacing:.025em;line-height:1.25}
+  .ks-banner{min-height:92px;gap:.7rem;padding:.7rem 3rem .9rem .8rem;justify-content:flex-start}
+  .ks-motif svg{height:48px}.ks-motif-r{display:none}
+  .ks-slide{max-width:calc(100vw - 130px);justify-content:flex-start;text-align:left;gap:.05rem .5rem}
+  .ks-ta{font-size:1.35rem}.ks-en{font-size:1rem;letter-spacing:.025em;line-height:1.25}
   .ks-sound{right:2.45rem;padding:.24rem .5rem;font-size:.7rem}
   .ks-dots{display:none}
 }
