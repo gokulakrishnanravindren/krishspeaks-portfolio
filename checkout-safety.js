@@ -23,22 +23,24 @@
     data._subject = `New ${data.price} ${data.product_title} checkout — ${data.email}`;
     data._template = 'table';
 
+    // Best-effort order record only. The Apps Script checkout is the system of
+    // record for delivery, so a FormSubmit outage must never block payment.
     try {
-      const response = await fetch('https://formsubmit.co/ajax/krishnanravindren9@gmail.com', {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 4000);
+      await fetch('https://formsubmit.co/ajax/krishnanravindren9@gmail.com', {
         method: 'POST',
         headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
-        body: JSON.stringify(data)
+        body: JSON.stringify(data),
+        signal: controller.signal
       });
-      const result = await response.json();
-      if (!response.ok || result.success === false) throw new Error('Order record failed');
-      form.dataset.recorded = 'yes';
-      button.textContent = 'Opening Razorpay securely…';
-      if (note) note.textContent = 'Delivery details saved. Opening secure payment…';
-      form.submit();
+      clearTimeout(timer);
     } catch (error) {
-      button.disabled = false;
-      button.textContent = original;
-      if (note) note.textContent = 'We could not securely record your delivery email. Please retry before paying.';
+      // Ignore: proceed to secure payment regardless.
     }
+    form.dataset.recorded = 'yes';
+    button.textContent = 'Opening Razorpay securely…';
+    if (note) note.textContent = 'Opening secure payment…';
+    form.submit();
   });
 })();
