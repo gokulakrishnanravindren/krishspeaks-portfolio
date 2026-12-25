@@ -166,6 +166,7 @@
       '<a class="ks-slide" href="/books.html"><span class="ks-ta"></span><span class="ks-en"></span></a>' +
       '<span class="ks-motif ks-motif-r">' + drum + trident + '</span>' +
       '<span class="ks-dots" aria-hidden="true"></span>' +
+      '<button type="button" class="ks-sound" aria-pressed="true" aria-label="Mute temple music">🔊 Mute</button>' +
       '<button type="button" class="ks-close" aria-label="Dismiss offers banner">×</button>';
     document.body.insertBefore(bar, document.body.firstChild);
     document.body.classList.add("ks-banner-on");
@@ -206,7 +207,102 @@
     window.addEventListener("resize", setBannerHeight);
     if (window.ResizeObserver) new ResizeObserver(setBannerHeight).observe(bar);
 
+
+    // Temple music: original WebAudio synthesis — soft tanpura drone,
+    // gentle temple bells and a slow mridangam-like pulse. No audio files.
+    // Autoplay attempted on entry; first interaction starts it where blocked.
+    // Mute is remembered and disables autoplay until unmuted.
+    var audio = null;
+    var soundBtn = bar.querySelector(".ks-sound");
+    var musicMuted = false;
+    try { musicMuted = localStorage.getItem("ks-music-muted") === "1"; } catch (e) {}
+    function setSoundBtn() {
+      soundBtn.textContent = musicMuted ? "🔇 Play" : "🔊 Mute";
+      soundBtn.setAttribute("aria-pressed", musicMuted ? "false" : "true");
+      soundBtn.setAttribute("aria-label", musicMuted ? "Play temple music" : "Mute temple music");
+    }
+    function bell(ctx, out, freq, when, vol) {
+      [1, 2.76, 5.4].forEach(function (m, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = "sine"; o.frequency.value = freq * m;
+        g.gain.setValueAtTime(0, when);
+        g.gain.linearRampToValueAtTime(vol / (i + 1), when + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, when + 3.2);
+        o.connect(g); g.connect(out); o.start(when); o.stop(when + 3.4);
+      });
+    }
+    function startAudio() {
+      if (musicMuted) return;
+      if (audio) { if (audio.ctx.state === "suspended") audio.ctx.resume(); return; }
+      var Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      var ctx = new Ctx();
+      var master = ctx.createGain(); master.gain.value = 0;
+      master.connect(ctx.destination);
+      master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 2.5);
+      // Tanpura-style drone: Sa Pa Sa (C3 G3 C4), slow pluck cycle
+      var droneNotes = [130.81, 196.0, 261.63, 196.0];
+      var step = 0;
+      function pluck() {
+        if (!audio) return;
+        var t = ctx.currentTime, f = droneNotes[step % 4]; step++;
+        [1, 2, 3].forEach(function (m, i) {
+          var o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = i ? "sine" : "triangle"; o.frequency.value = f * m;
+          g.gain.setValueAtTime(0, t);
+          g.gain.linearRampToValueAtTime(0.055 / (i + 1), t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+          o.connect(g); g.connect(master); o.start(t); o.stop(t + 2.6);
+        });
+        // Temple bell every 4 plucks, pentatonic shimmer
+        if (step % 4 === 1) bell(ctx, master, [523.25, 587.33, 659.25, 783.99][(step >> 2) % 4], t + 0.4, 0.05);
+        audio.timer = setTimeout(pluck, 1250);
+      }
+      audio = { ctx: ctx, master: master, timer: null };
+      pluck();
+    }
+    function stopAudio() {
+      if (!audio) return;
+      clearTimeout(audio.timer);
+      var a = audio; audio = null;
+      a.master.gain.linearRampToValueAtTime(0, a.ctx.currentTime + 0.4);
+      setTimeout(function () { a.ctx.close(); }, 600);
+    }
+    soundBtn.addEventListener("click", function () {
+      musicMuted = !musicMuted;
+      try {
+        if (musicMuted) localStorage.setItem("ks-music-muted", "1");
+        else localStorage.removeItem("ks-music-muted");
+      } catch (e) {}
+      if (musicMuted) stopAudio(); else startAudio();
+      setSoundBtn();
+    });
+    setSoundBtn();
+    if (!musicMuted) {
+      startAudio();
+      var armEvents = ["pointerdown", "touchstart", "keydown", "wheel"];
+      var onFirst = function (ev) {
+        if (ev.target && ev.target.closest && ev.target.closest(".ks-sound, .ks-close")) return;
+        if (musicMuted) { disarm(); return; }
+        startAudio();
+        if (audio && audio.ctx.state === "running") disarm();
+      };
+      var disarm = function () {
+        armEvents.forEach(function (ev) { document.removeEventListener(ev, onFirst, true); });
+      };
+      if (!audio || audio.ctx.state !== "running") {
+        armEvents.forEach(function (ev) {
+          document.addEventListener(ev, onFirst, { capture: true, passive: true });
+        });
+      }
+    }
+    document.addEventListener("visibilitychange", function () {
+      if (!audio) return;
+      if (document.hidden) audio.ctx.suspend();
+      else if (!musicMuted) audio.ctx.resume();
+    });
     bar.querySelector(".ks-close").addEventListener("click", function () {
+      stopAudio();
       if (timer) clearInterval(timer);
       try { sessionStorage.setItem("ks-banner-dismissed", "1"); } catch (e) {}
       bar.remove();
