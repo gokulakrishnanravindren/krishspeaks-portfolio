@@ -268,15 +268,39 @@
     });
   }
 
-  // Promo-code estimated price in every order/bundle form
+  // Promo-code estimated price in every order/bundle form.
+  // Prefill: ?promo=<known code> wins; any utm_* parameter (social/bio
+  // traffic) prefills FIRST30. The FIRST30 effective price is shown by
+  // default so first-time buyers see what they would actually pay.
+  // Estimates only — eligibility and final price are confirmed server-side.
+  var prefillCode = "";
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var promoParam = (params.get("promo") || "").trim().toUpperCase();
+    if (CODES[promoParam]) {
+      prefillCode = promoParam;
+    } else {
+      params.forEach(function (value, key) {
+        if (key.toLowerCase().indexOf("utm_") === 0) prefillCode = "FIRST30";
+      });
+    }
+  } catch (e) { /* no prefill */ }
   document.querySelectorAll("form[data-price]").forEach(function (form) {
     var input = form.querySelector('input[name="promo_code"]');
     var out = form.querySelector(".promo-estimate");
     if (!input || !out) return;
     var base = parseFloat(String(form.dataset.price).replace(/[^0-9.]/g, ""));
-    input.addEventListener("input", function () {
+    if (prefillCode && !input.value) input.value = prefillCode;
+    function updateEstimate() {
       var code = input.value.trim().toUpperCase();
-      if (!code) { out.textContent = ""; return; }
+      if (!code) {
+        if (base > 0) {
+          out.textContent = "First purchase? Enter FIRST30 for 30% off — estimated ₹" +
+            Math.round(base * 70 / 100) + " instead of ₹" + Math.round(base) +
+            ". Final price confirmed securely at payment.";
+        } else { out.textContent = ""; }
+        return;
+      }
       if (CODES[code] && base > 0) {
         var est = Math.round(base * (100 - CODES[code]) / 100);
         out.textContent = code + " applied: estimated ₹" + est + " (was ₹" + Math.round(base) +
@@ -284,7 +308,9 @@
       } else {
         out.textContent = "Code not recognised here — it will still be checked securely at payment.";
       }
-    });
+    }
+    input.addEventListener("input", updateEstimate);
+    updateEstimate();
   });
 
   // First-purchase capture: reveal FIRST30, best-effort lead record, non-blocking
