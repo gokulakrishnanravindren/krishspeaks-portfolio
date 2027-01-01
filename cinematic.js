@@ -377,3 +377,37 @@
     hero.addEventListener("pointerleave", function () { books.style.transform = ""; });
   }
 })();
+
+// Full-size entry offer: once per session, clear close, lead capture.
+(function(){
+"use strict";
+if(/payment-success/.test(location.pathname))return;
+try{if(sessionStorage.getItem("ks-entry-seen")==="1")return;}catch(e){}
+var style=document.createElement("style");
+style.textContent=".ks-entry{position:fixed;inset:0;z-index:2147483000;background:rgba(10,5,2,.92);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}.ks-entry-card{position:relative;width:min(560px,100%);max-height:94dvh;overflow:auto;background:linear-gradient(160deg,#2a0f0f,#17130f 60%);color:#fff7e6;border:2px solid #c59b4a;border-radius:20px;padding:34px 26px;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.6);font-family:system-ui,-apple-system,Segoe UI,sans-serif;box-sizing:border-box}.ks-entry h2{font-size:clamp(30px,7vw,46px);line-height:1.08;margin:8px 0}.ks-entry .code{font-size:clamp(34px,9vw,54px);font-weight:900;letter-spacing:2px;color:#f6cf78;margin:14px 0}.ks-entry input[type=email],.ks-entry input[type=tel]{width:100%;box-sizing:border-box;padding:15px;font-size:17px;border-radius:10px;border:1px solid #c59b4a;margin:7px 0;background:#fff;color:#17130f}.ks-entry .consent{display:flex;gap:9px;text-align:left;font-size:14px;line-height:1.45;margin:12px 2px}.ks-entry .consent a{color:#f6cf78}.ks-entry button{cursor:pointer;font:inherit}.ks-entry .claim{width:100%;padding:16px;border:0;border-radius:12px;background:#f6cf78;color:#17130f;font-weight:900;font-size:18px}.ks-entry .skip{margin-top:12px;background:transparent;border:0;color:#fff7e6;text-decoration:underline;padding:10px}.ks-entry .x{position:absolute;top:10px;right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #c59b4a;background:#17130f;color:#fff;font-size:28px;line-height:1}.ks-entry .small{font-size:14px;opacity:.88;line-height:1.5}";
+document.head.appendChild(style);
+var overlay=document.createElement("div");
+overlay.className="ks-entry";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-labelledby","ks-entry-title");
+overlay.innerHTML='<div class="ks-entry-card"><button type="button" class="x" aria-label="Close offer and enter site">&times;</button><div>KRISH SPEAKS &bull; சிதம்பர ரகசியம்</div><h2 id="ks-entry-title">First purchase?<br>Get 30% off</h2><div class="code">FIRST30</div><p class="small">Two Sacred Worlds bundle ₹599 &rarr; <strong>₹419</strong> with FIRST30. Share your phone or email and we will keep your code ready. Final price confirmed at checkout.</p><form><input type="tel" name="phone" autocomplete="tel" inputmode="tel" placeholder="Phone / WhatsApp number"><input type="email" name="email" autocomplete="email" placeholder="Email address"><label class="consent"><input type="checkbox" name="consent" required><span>I agree Krish Speaks may contact me about this offer and books. See <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label><button class="claim" type="submit">Claim FIRST30 &amp; enter</button></form><p class="small ks-entry-result" role="status"></p><button type="button" class="skip">No thanks, close and enter site</button></div>';
+document.body.appendChild(overlay);
+var prevOverflow=document.documentElement.style.overflow;
+document.documentElement.style.overflow="hidden";
+function close(){try{sessionStorage.setItem("ks-entry-seen","1");}catch(e){}overlay.remove();document.documentElement.style.overflow=prevOverflow;document.removeEventListener("keydown",onKey);}
+function onKey(e){if(e.key==="Escape")close();}
+document.addEventListener("keydown",onKey);
+overlay.querySelector(".x").addEventListener("click",close);
+overlay.querySelector(".skip").addEventListener("click",close);
+var form=overlay.querySelector("form");
+form.addEventListener("submit",function(e){
+ e.preventDefault();
+ var phone=form.phone.value.trim(),email=form.email.value.trim();
+ var result=overlay.querySelector(".ks-entry-result");
+ if(phone.replace(/\D/g,"").length<10 && email.indexOf("@")<1){result.textContent="Please enter a valid phone number or email.";(phone?form.phone:form.email).focus();return;}
+ try{fetch("https://formsubmit.co/ajax/krishnanravindren9@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({phone:phone,email:email,interest:"Entry popup FIRST30",consent:"Yes - contact about offer/books",page:location.href,_subject:"New Krish Speaks entry-popup lead",_template:"table"})}).catch(function(){});}catch(err){}
+ document.querySelectorAll('input[name="promo_code"]').forEach(function(i){i.value="FIRST30";i.dispatchEvent(new Event("input",{bubbles:true}));});
+ result.innerHTML='Your code is <strong>FIRST30</strong>. <a style="color:#f6cf78" href="/books.html?promo=FIRST30#bundles">See books with 30% off</a>';
+ form.querySelector(".claim").textContent="Continue to site";
+ form.onsubmit=function(ev){ev.preventDefault();close();};
+});
+setTimeout(function(){var p=overlay.querySelector('input[name="phone"]');if(p&&window.matchMedia("(pointer:fine)").matches)p.focus();},50);
+})();
